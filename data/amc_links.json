@@ -1,7 +1,7 @@
 {
  "meta": {
   "source": "각 운용사 공식 상품 API",
-  "updated": "2026-12-01",
+  "updated": "2026-12-08",
   "note": "단축코드→공식 상세 URL. KODEX=samsungfund product.do API",
   "houses": {
    "KODEX": {
@@ -29,10 +29,10 @@
     "updated": "2026-10-13"
    },
    "HANARO": {
-    "count": 51,
+    "count": 52,
     "api": "hanaroetf.com/fund/fund-list (스크롤 전체로드, 브라우저 DOM)",
     "url": "hanaroetf.com/fund/{hash}",
-    "updated": "2026-09-15"
+    "updated": "2026-12-08"
    },
    "PLUS": {
     "count": 87,
@@ -73,10 +73,10 @@
     "updated": "2026-08-06"
    },
    "DB": {
-    "count": 8,
+    "count": 9,
     "api": "db-asset.com/front/kr/fund/etf (종목명 매핑)",
     "url": "db-asset.com/front/kr/fund/{id}",
-    "updated": "2026-10-20"
+    "updated": "2026-12-08"
    },
    "IBK": {
     "count": 8,
@@ -132,7 +132,6 @@
   "226490": "https://www.samsungfund.com/etf/product/view.do?id=2ETF52",
   "494890": "https://www.samsungfund.com/etf/product/view.do?id=2ETFO7",
   "449180": "https://www.samsungfund.com/etf/product/view.do?id=2ETFI3",
-  "0117L0": "https://www.samsungfund.com/etf/product/view.do?id=2ETFS7",
   "494300": "https://www.samsungfund.com/etf/product/view.do?id=2ETFO6",
   "237350": "https://www.samsungfund.com/etf/product/view.do?id=2ETF57",
   "153130": "https://www.samsungfund.com/etf/product/view.do?id=2ETF35",
@@ -626,7 +625,6 @@
   "484890": "https://www.soletf.com/ko/fund/etf/211062",
   "486450": "https://www.soletf.com/ko/fund/etf/211063",
   "494210": "https://www.soletf.com/ko/fund/etf/211064",
-  "488980": "https://www.soletf.com/ko/fund/etf/211065",
   "490490": "https://www.soletf.com/ko/fund/etf/211068",
   "493420": "https://www.soletf.com/ko/fund/etf/211069",
   "490480": "https://www.soletf.com/ko/fund/etf/211070",
@@ -942,6 +940,8 @@
   "0261H0": "https://www.samsungfund.com/etf/product/view.do?id=2ETFW9",
   "0270V0": "https://www.plusetf.co.kr/product/detail?n=006411",
   "0279G0": "https://www.aceetf.co.kr/fund/K55101F08650",
-  "0273G0": "https://www.ibkasset.com/etf/detail/16"
+  "0273G0": "https://www.ibkasset.com/etf/detail/16",
+  "0269L0": "https://db-asset.com/front/kr/fund/42300",
+  "0272E0": "https://www.hanaroetf.com/fund/4BAB4B4138C14740"
  }
 }
