@@ -3,7 +3,7 @@
 
 - 매칭 키: 단축코드. 기존 종목은 분류/플래그 보존, 메타·시세만 갱신
 - 신규 종목: ETF_분류_마스터_룰셋 의사코드로 자동 분류 (+ --override JSON 으로 수동 지정)
-- 총보수: KOFIA 총보수_kofia 가 있으면 우선
+- 총보수: KOFIA 총보수_kofia > --override expenseRatio > KRX > base 직전값. 그래도 0이면 끝에 ★ 경고
 - 출력: indent=1, ensure_ascii=False, etfs[] 순서 = KRX 기본정보 행 순서
 
 사용: python scripts/build_master.py --basic krx_basic_YYYYMMDD.json --price krx_price_YYYYMMDD.json \
@@ -19,6 +19,11 @@ def num(s, default=0):
         return float(s)
     except ValueError:
         return default
+
+def base_fee(krx, override, prev):
+    """KOFIA 보정 전 총보수(%). 없음·0 은 건너뛴다."""
+    return round(num(override) or num(krx) or num(prev), 4)
+assert [base_fee(None, None, 0.15), base_fee("0", None, 0.15), base_fee("0.07", None, 0.15), base_fee(None, 0.45, 0), base_fee(None, None, None)] == [0.15, 0.15, 0.07, 0.45, 0]
 
 FIELD_ORDER = ["ticker","isin","name","fullName","englishName","fundHouse","brand","listingDate","indexName","market",
  "assetClass","replication","taxType","expenseRatio","marketCap","nav","tradingValue","group","groupName","region",
@@ -73,7 +78,7 @@ def main():
     ap.add_argument("--basic", required=True); ap.add_argument("--price", required=True)
     ap.add_argument("--kofia", required=True); ap.add_argument("--base", required=True)
     ap.add_argument("--out", required=True); ap.add_argument("--date", required=True)
-    ap.add_argument("--override", default=None, help="신규 종목 수동 지정 JSON {ticker:{group,region,flags...}}")
+    ap.add_argument("--override", default=None, help="수동 지정 JSON {ticker:{group,region,flags...(신규만), expenseRatio(전종목)}}")
     ap.add_argument("--changelog", default=None)
     a = ap.parse_args()
 
@@ -83,12 +88,15 @@ def main():
     ov = json.load(open(a.override, encoding="utf-8")) if a.override else {}
     group_names = {k: v["name"] for k, v in base["groups"].items()}
 
-    etfs, new, gone, kofia_fix, no_kofia, no_price = [], [], [], [], [], []
+    etfs, new, gone, kofia_fix, no_kofia, no_price, kept = [], [], [], [], [], [], []
     for r in basic:
-        t = r["단축코드"]; p = price.get(t)
+        t = r["단축코드"]; p = price.get(t); o = ov.get(t, {})
+        if "expenseRatio" in o and not 0 < num(o["expenseRatio"]) < 5:
+            sys.exit(f"override expenseRatio 오류: {t} {o['expenseRatio']!r} (% 단위 숫자, 0 초과 5 미만)")
+        fee = base_fee(r["총보수"], o.get("expenseRatio"), old.get(t, {}).get("expenseRatio"))
         meta = dict(isin=r["표준코드"], name=r["한글종목약명"], fullName=r["한글종목명"], englishName=r["영문종목명"],
                     listingDate=r["상장일"], indexName=r["기초지수명"], market=r["기초시장분류"], assetClass=r["기초자산분류"],
-                    replication=r["복제방법"], taxType=r["과세유형"], fundHouse=r["운용사"], expenseRatio=round(num(r["총보수"]), 4))
+                    replication=r["복제방법"], taxType=r["과세유형"], fundHouse=r["운용사"], expenseRatio=fee)
         if p:
             mc = int(num(p["시가총액"])); nav = int(round(num(p["순자산가치(NAV)"]) * num(p["상장좌수"]))); tv = int(num(p["거래대금"]))
         else:
@@ -98,7 +106,6 @@ def main():
             e["groupName"] = group_names.get(e.get("group"), e.get("groupName"))  # 그룹명은 groups 정의 하나로 통일
         else:
             g, f, region = classify(r)
-            o = ov.get(t, {})
             g = o.get("group", g); region = o.get("region", region)
             for k in FLAGS:
                 if k in o: f[k] = o[k]
@@ -114,8 +121,11 @@ def main():
             kv = round(float(k["총보수_kofia"]), 4)
             if abs(kv - e["expenseRatio"]) > 1e-9:
                 kofia_fix.append((t, e["name"], e["expenseRatio"], kv)); e["expenseRatio"] = kv
-        elif t not in old or not k:
-            no_kofia.append((t, e["name"]))
+        else:
+            if t not in old or not k:
+                no_kofia.append((t, e["name"]))
+            if t in old and fee and not num(r["총보수"]) and "expenseRatio" not in o:
+                kept.append(t)
         # 필드 순서 정규화 (기존 종목의 추가 필드는 뒤에 유지)
         ordered = {k: e[k] for k in FIELD_ORDER if k in e}
         ordered.update({k: v for k, v in e.items() if k not in ordered})
@@ -132,18 +142,22 @@ def main():
         if k not in base["groupStats"]: base["groupStats"][k] = gs[k]
     base["etfs"] = etfs
     base["meta"]["dataDate"] = a.date; base["meta"]["lastUpdate"] = a.date; base["meta"]["totalETFs"] = len(etfs)
-    base["meta"]["expenseRatioSource"] = f"KRX 기본정보(기본) + KOFIA 공시 {kbasis}(불일치 시 우선)"
+    base["meta"]["expenseRatioSource"] = f"KOFIA 공시 {kbasis} 우선, 미수록은 KRX 기본정보(값이 없으면 직전값 유지·신규는 수동 확인)"
     if a.changelog: base["meta"]["changeLog"].append({"date": a.date, "change": a.changelog})
 
     with open(a.out, "w", encoding="utf-8") as f:
         json.dump(base, f, ensure_ascii=False, indent=1)
 
-    print(f"총 {len(etfs)}종 / 신규 {len(new)} / 폐지 {len(gone)} / KOFIA 보정 {len(kofia_fix)} / KOFIA 미수록 {len(no_kofia)} / 시세없음 {len(no_price)}")
+    print(f"총 {len(etfs)}종 / 신규 {len(new)} / 폐지 {len(gone)} / KOFIA 보정 {len(kofia_fix)} / KOFIA 미수록 {len(no_kofia)} / 총보수 직전값 유지 {len(kept)} / 시세없음 {len(no_price)}")
     for e in new: print("  NEW", e["ticker"], e["name"], "→", e["group"], e["region"], {k for k in FLAGS if e[k]})
     for g in gone: print("  GONE", *g)
     for x in kofia_fix: print("  FEE", *x)
     for x in no_kofia: print("  NOKOFIA", *x)
     for x in no_price: print("  NOPRICE", *x)
+    zero = [e for e in etfs if not e["expenseRatio"]]
+    if zero:
+        print(f"★★★ 총보수 0: {len(zero)}종. 상장 기사로 확인해 --override 의 expenseRatio 로 지정 ★★★")
+        for e in zero: print("  ZEROFEE", e["ticker"], e["name"], "(기존)" if e["ticker"] in old else "(신규)")
     amb = [e for e in new if e["group"] == "_애매"]
     if amb: print("★ 애매 분류 있음 — override 필요"); sys.exit(2)
 

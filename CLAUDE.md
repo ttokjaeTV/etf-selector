@@ -15,7 +15,7 @@
 1. `python scripts/fetch_krx.py --out <임시폴더>` — 출력 폴더는 매번 새 이름. 로그인 실패(CD010 등)면 사유 보고 후 중단.
 2. `git show HEAD:data/krx_etf_master.json > base.json`
 3. 드라이런: `python scripts/build_master.py --basic … --price … --kofia <실부담비용 최신 json> --base base.json --out master_new.json --date YYYY-MM-DD`
-   KOFIA 폴더: `C:\Users\이상준\Desktop\Claude\new etf\신규ETF\실부담비용\` 의 가장 최근 `실부담비용_YYYY-MM-DD.json`.
+   KOFIA 폴더: `C:\Users\이상준\Desktop\Claude\21_new etf\신규ETF\실부담비용\` 의 가장 최근 `실부담비용_YYYY-MM-DD.json`.
    - NEW(신규 분류)는 눈으로 검증: 같은 키워드 기존 종목의 group/플래그와 대조. `국내&해외` 주식형은 뉴스로 편입 국가 확인(국내 88%↑ B, 아니면 D). 커버드콜 오분류 주의(Price Return 패시브는 커버드콜 아님). 틀리면 `--override ov.json`.
    - FEE는 매번 70건 안팎 나온다(KRX가 낡음). base와 대조해 **실제 변경분**만 의미. 0.05%p 이상 변경은 뉴스/운용사 페이지로 확인 후 반영. KOFIA 미수록(당월 신규)은 KRX값 유지.
    - 검증: 그룹별 count 증감 = 신규·폐지, `groups` 불변, 중복 코드 0, 총시총 400~500조, marketCap 0은 당일 상장분만.
