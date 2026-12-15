@@ -1,7 +1,7 @@
 {
  "meta": {
   "source": "각 운용사 공식 상품 API",
-  "updated": "2026-12-08",
+  "updated": "2026-12-15",
   "note": "단축코드→공식 상세 URL. KODEX=samsungfund product.do API",
   "houses": {
    "KODEX": {
@@ -154,7 +154,6 @@
   "0007F0": "https://www.samsungfund.com/etf/product/view.do?id=2ETFP7",
   "114260": "https://www.samsungfund.com/etf/product/view.do?id=2ETF19",
   "251350": "https://www.samsungfund.com/etf/product/view.do?id=2ETF68",
-  "473290": "https://www.samsungfund.com/etf/product/view.do?id=2ETFL8",
   "483280": "https://www.samsungfund.com/etf/product/view.do?id=2ETFN2",
   "476800": "https://www.samsungfund.com/etf/product/view.do?id=2ETFM4",
   "471230": "https://www.samsungfund.com/etf/product/view.do?id=2ETFL6",
@@ -672,7 +671,6 @@
   "0219Z0": "https://www.hanaroetf.com/fund/3DF9E0B3B0C74485",
   "0191W0": "https://www.hanaroetf.com/fund/40FB31515FB74248",
   "0181B0": "https://www.hanaroetf.com/fund/02A7759F70B44A77",
-  "0123S0": "https://www.hanaroetf.com/fund/BB6BC368BE7143F3",
   "0111J0": "https://www.hanaroetf.com/fund/8B788EE0BB4342A9",
   "0091M0": "https://www.hanaroetf.com/fund/B3434986E5DB4480",
   "0082F0": "https://www.hanaroetf.com/fund/BF2C94DA89AE4639",
@@ -942,6 +940,7 @@
   "0279G0": "https://www.aceetf.co.kr/fund/K55101F08650",
   "0273G0": "https://www.ibkasset.com/etf/detail/16",
   "0269L0": "https://db-asset.com/front/kr/fund/42300",
-  "0272E0": "https://www.hanaroetf.com/fund/4BAB4B4138C14740"
+  "0272E0": "https://www.hanaroetf.com/fund/4BAB4B4138C14740",
+  "0281M0": "https://www.samsungfund.com/etf/product/view.do?id=2ETFX3"
  }
 }
